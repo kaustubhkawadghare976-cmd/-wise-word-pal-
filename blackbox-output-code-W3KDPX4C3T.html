@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wise Word Pal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .chat-bubble {
+            max-width: 80%;
+            margin: 8px 0;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .user-bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-left: auto;
+        }
+        
+        .bot-bubble {
+            background: white;
+            color: #333;
+            margin-right: auto;
+        }
+        
+        .typing-indicator {
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin: 0 2px;
+            background-color: #999;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .glow {
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg">
+    <div class="container mx-auto px-4 py-8 max-w-2xl">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <div class="w-24 h-24 bg-white/20 backdrop-blur-lg rounded-3xl mx-auto mb-6 flex items-center justify-center glow">
+                <i class="fas fa-lightbulb text-3xl text-yellow-400"></i>
+            </div>
+            <h1 class="text-4xl font-bold text-white mb-4 drop-shadow-lg">
+                Wise Word Pal
+            </h1>
+            <p class="text-white/80 text-lg max-w-md mx-auto">
+                Your pocket wisdom companion. Ask anything, get profound insights.
+            </p>
+        </div>
+
+        <!-- Chat Container -->
+        <div id="chatContainer" class="bg-white/10 backdrop-blur-xl rounded-3xl p-6 h-[600px] overflow-y-auto mb-8 shadow-2xl border border-white/20">
+            <!-- Welcome Message -->
+            <div class="text-center py-12">
+                <div class="w-20 h-20 bg-white/30 rounded-2xl mx-auto mb-6 flex items-center justify-center">
+                    <i class="fas fa-comments text-2xl text-white"></i>
+                </div>
+                <p class="text-white/90 text-lg font-medium mb-4">Hello! I'm Wise Word Pal ✨</p>
+                <p class="text-white/70 text-sm max-w-sm mx-auto">
+                    Ask me anything about life, wisdom, motivation, or personal growth.
+                </p>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="flex gap-3 bg-white/10 backdrop-blur-lg rounded-2xl p-4 border border-white/20">
+            <div class="flex-1 relative">
+                <input 
+                    type="text" 
+                    id="messageInput"
+                    placeholder="Type your message... (or press Enter)"
+                    class="w-full bg-white/20 border border-white/30 rounded-xl px-5 py-4 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/40 transition-all duration-300 text-lg"
+                >
+                <button id="sendBtn" class="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors">
+                    <i class="fas fa-paper-plane text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Quick Questions -->
+        <div class="mt-8 grid grid-cols-2 gap-3">
+            <button class="quick-btn bg-white/20 hover:bg-white/30 text-white px-4 py-3 rounded-xl backdrop-blur-sm border border-white/20 transition-all duration-300 hover:scale-105">
+                How to stay motivated?
+            </button>
+            <button class="quick-btn bg-white/20 hover:bg-white/30 text-white px-4 py-3 rounded-xl backdrop-blur-sm border border-white/20 transition-all duration-300 hover:scale-105">
+                Find inner peace
+            </button>
+            <button class="quick-btn bg-white/20 hover:bg-white/30 text-white px-4 py-3 rounded-xl backdrop-blur-sm border border-white/20 transition-all duration-300 hover:scale-105">
+                Overcome fear
+            </button>
+            <button class="quick-btn bg-white/20 hover:bg-white/30 text-white px-4 py-3 rounded-xl backdrop-blur-sm border border-white/20 transition-all duration-300 hover:scale-105">
+                Daily wisdom
+            </button>
+        </div>
+    </div>
+
+    <script>
+        class WiseWordPal {
+            constructor() {
+                this.chatContainer = document.getElementById('chatContainer');
+                this.messageInput = document.getElementById('messageInput');
+                this.sendBtn = document.getElementById('sendBtn');
+                this.quickBtns = document.querySelectorAll('.quick-btn');
+                
+                this.init();
+            }
+
+            init() {
+                this.sendBtn.addEventListener('click', () => this.sendMessage());
+                this.messageInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.sendMessage();
+                    }
+                });
+
+                this.quickBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const text = btn.textContent.trim();
+                        this.messageInput.value = text;
+                        this.sendMessage();
+                    });
+                });
+
+                // Focus input on load
+                this.messageInput.focus();
+            }
+
+            async sendMessage() {
+                const message = this.messageInput.value.trim();
+                if (!message) return;
+
+                // Add user message
+                this.addMessage(message, 'user');
+                this.messageInput.value = '';
+
+                // Show typing indicator
+                const typingId = this.showTypingIndicator();
+
+                // Get bot response
+                const response = await this.getWiseResponse(message);
+                
+                // Remove typing indicator
+                this.chatContainer.removeChild(document.getElementById(typingId));
+                
+                // Add bot response
+                this.addMessage(response, 'bot');
+            }
+
+            addMessage(text, sender) {
+                // Scroll to bottom
+                this.scrollToBottom();
+
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `chat-bubble fade-in ${sender === 'user' ? 'user-bubble' : 'bot-bubble'}`;
+                
+                // Format message with better typography
+                const formattedText = this.formatMessage(text);
+                messageDiv.innerHTML = formattedText;
+                
+                this.chatContainer.appendChild(messageDiv);
+                this.scrollToBottom();
+            }
+
+            showTypingIndicator() {
+                const typingDiv = document.createElement('div');
+                typingDiv.id = 'typing-' + Date.now();
+                typingDiv.className = 'chat-bubble bot-bubble typing-indicator';
+                typingDiv.innerHTML = `
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <span class="ml-3 text-sm text-gray-500 font-medium">Wise Word Pal is thinking...</span>
+                `;
+                this.chatContainer.appendChild(typingDiv);
+                this.scrollToBottom();
+                return typingDiv.id;
+            }
+
+            scrollToBottom() {
+                this.chatContainer.scrollTop = this.chatContainer.scrollHeight;
+            }
+
+            formatMessage(text) {
+                // Add bold for **text**
+                text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                // Add italic for *text*
+                text = text.replace(/\*(.*?)\*/g, '<em>$1</em>');
+                // Add line breaks
+                text = text.replace(/\n/g, '<br>');
+                return text;
+            }
+
+            async getWiseResponse(message) {
+                // Simulate API delay for realism
+                await new Promise(resolve => setTimeout(resolve, 800 + Math.random() * 1200));
+                
+                const lowerMessage = message.toLowerCase();
+                
+                // Wisdom categories and responses
+                const wisdomBank = {
+                    motivation: [
+                        "The greatest glory in living lies not in never falling, but in rising every time we fall. – Nelson Mandela<br><br>💡 <strong>Action:</strong> Take one small step today toward your biggest dream.",
+                        "Success is not final, failure is not fatal: it is the courage to continue that counts. – Winston Churchill<br><br>✨ <strong>Remember:</strong> Every champion was once a beginner who refused to quit.",
+                        "You are never too old to set another goal or to dream a new dream. – C.S. Lewis<br><br>🚀 <strong>Today:</strong> Write down 3 things you're grateful for and 1 goal you're excited about."
+                    ],
+                    peace: [
+                        "Peace comes from within. Do not seek it without. – Buddha<br><br>🌿 <strong>Practice:</strong> Breathe deeply for 4 counts, hold for 4, exhale for 4. Repeat 3 times.",
+                        "The best fighter is never angry. – Lao Tzu<br><br>🕊️ <strong>Let go:</strong> Release what you cannot control. Embrace what you can change.",
+                        "In the midst of movement and chaos, keep stillness inside of you. – Deepak Chopra<br><br>💎 <strong>Truth:</strong> Your inner peace is more valuable than any external circumstance."
+                    ],
+                    fear: [
+                        "The only thing we have to fear is fear itself. – Franklin D. Roosevelt<br><br>🛡️ <strong>Courage:</strong> Fear shrinks when you take action, no matter how small.",
+                        "Feel the fear and do it anyway. – Susan Jeffers<br><br>⚡ <strong>Strategy:</strong> Name your fear specifically, then take one tiny step toward it.",
+                        "What you resist persists. What you look at disappears. – Neale Donald Walsch<br><br>🌟 <strong>Power:</strong> Face your fear directly – it loses its power over you."
+                    ],
+                    life: [
+                        "Life is what happens to you while you're busy making other plans. – John Lennon<br><br>🎯 <strong>Focus:</strong> Live in this moment fully, then move to the next.",
+                        "The purpose of life is not to be happy. It is to be useful, to be honorable, to be compassionate. – Ralph Waldo Emerson<br><br>❤️ <strong>Impact:</strong> How can you serve someone today?",
+                        "Twenty years from now you will be more disappointed by the things that you didn't do than by the ones you did do. – Mark Twain<br><br>⏳ <strong>Now:</strong> What one bold action can you take today?"
+                    ],
+                    success: [
+                        "Success usually comes to those who are too busy to be looking for it. – Henry David Thoreau<br><br>🔥 <strong>Secret:</strong> Consistent small actions compound into massive results.",
+                        "I find that the harder I work, the more luck I seem to have. – Thomas Jefferson<br><br>💪 <strong>Truth:</strong> Success is 1% inspiration, 99% perspiration.",
+                        "Don't watch the clock; do what it does. Keep going. – Sam Levenson<br><br>⏰ <strong>Today:</strong> Work for 25 minutes straight on your most important task."
+                    ],
+                    happiness: [
+                        "Happiness is not something ready made. It comes from your own actions. – Dalai Lama<br><br>😊 <strong>Create:</strong> Happiness follows purposeful action, not the other way around.",
+                        "The secret of happiness is not in doing what one likes, but in liking what one does. – James M. Barrie<br><br>🌈 <strong>Shift:</strong> Find purpose in your daily responsibilities.",
+                        "Happiness depends upon ourselves. – Aristotle<br><br>✨ <strong>Power:</strong> Your happiness is an inside job – cultivate it daily."
+                    ]
+                };
+
+                // Keywords to categories
+                const categories = {
+                    motivation: ['motivation', 'motivate', 'inspired', 'drive', 'energy', 'push'],
+                    peace: ['peace', 'calm', 'relax', 'stress', 'anxiety', 'quiet'],
+                    fear: ['fear', 'scared', 'afraid', 'worry', 'anxious', 'nervous'],
+                    life: ['life', 'meaning', 'purpose', 'exist', 'live', 'why'],
+                    success: ['success', 'achieve', 'goal', 'win', 'accomplish'],
+                    happiness: ['happy', 'happiness', 'joy', 'bliss', 'content']
+                };
+
+                // Find matching category
+                let category = 'life'; // default
+                for (const [cat, keywords] of Object.entries(categories)) {
+                    if (keywords.some(keyword => lowerMessage.includes(keyword))) {
+                        category = cat;
+                        break;
+                    }
+                }
+
+                // Add some variety and context-awareness
+                const responses = wisdomBank[category];
+                let response = responses[Math.floor(Math.random() * responses.length)];
+
+                // Personalize based on message length/content
+                if (lowerMessage.includes('thank')) {
+                    response = "You're most welcome! 🌟 Remember, wisdom shared multiplies. What's your next question?";
+                } else if (lowerMessage.includes('how are you')) {
+                    response = "I'm overflowing with digital wisdom and ready to serve! 😊 How may I illuminate your path today?";
+                } else if (lowerMessage.length < 10) {
+                    response = "Excellent question! " + response;
+                }
+
+                return response;
+            }
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new WiseWordPal();
+        });
+
+        // Prevent zoom on iOS
+        document.addEventListener('touchstart', function() {}, true);
+    </script>
+</body>
+</html>
